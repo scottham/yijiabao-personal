@@ -1,0 +1,41 @@
+{
+  "name": "yijiabao-personal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "next build && node scripts/pg/site.mjs",
+    "start": "scripts/pg/local.sh cargo run --locked --manifest-path server/Cargo.toml",
+    "demo:seed": "node scripts/demo.mjs && npm run pg:pack -- .yjb/demo && YJB_DB=yjb_demo scripts/pg/local.sh tsx scripts/pg/import.ts .yjb/demo",
+    "demo": "npm run demo:seed && npm run build && YJB_DB=yjb_demo npm start",
+    "pg:import": "scripts/pg/local.sh tsx scripts/pg/import.ts",
+    "pg:stop": "scripts/pg/local.sh stop",
+    "pg:nav": "YJB_DB=yjb_personal scripts/pg/local.sh python3 -B scripts/pg/csrc_nav.py",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && python3 -B -m unittest discover -s scripts/pg -p \"test_*.py\" && cargo test --locked --manifest-path server/Cargo.toml",
+    "test:e2e": "npm run demo:seed && npm run build && playwright test",
+    "pg:pack": "python3 scripts/pack-bars.py",
+    "pg:nav:enable": "YJB_DB=yjb_personal scripts/pg/local.sh psql -X -v ON_ERROR_STOP=1 -1 -f db/postgres/002_csrc_nav.sql"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
+    "lightweight-charts": "^5.0.9",
+    "next": "^16.5.1",
+    "postgres": "^4.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.14"
+  }
+}
