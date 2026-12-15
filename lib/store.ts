@@ -311,13 +311,19 @@ export function loadDesk() {
   }
   const favorites = read<string[]>(keys.favorites, []),
     lang = localStorageLang()
+  const activeKey = keys.prefs + '.active'
+  const focus = read(activeKey, 0)
   setDesk({
+    active: window.innerWidth > 900 && Number.isInteger(focus) && focus >= 0 && focus < paneCount(prefs.layout) ? focus : 0,
     ready: true,
     prefs,
     workspace,
     lang,
     favorites: Array.isArray(favorites) ? favorites : [],
     compact: window.innerWidth <= 900,
+  })
+  useDesk.subscribe((next, old) => {
+    if (!next.compact && old.active !== next.active) write(activeKey, next.active)
   })
 }
 function localStorageLang() {
@@ -427,28 +433,13 @@ export function returnToPreset(index: number) {
     index,
   )
 }
-export function selectFund(code: string, single = false) {
-  const { prefs } = get()
-  const visible = prefs.panes
-    .slice(0, get().compact ? 1 : paneCount(prefs.layout))
-    .filter((p) => p.metric !== 'formula')
-  if (!visible.length) {
-    setDesk({ mobile: 'chart' })
-    log('formulaPinned', {}, true)
-    return
-  }
-  if (prefs.panes[get().active].metric === 'formula')
-    setDesk({ active: prefs.panes.indexOf(visible[0]) })
-  // The watchlist follows a single-symbol workspace. Per-pane selectors always act locally.
-  if (!single && visible.every((p) => p.code === visible[0].code)) {
-    preferences({
-      panes: prefs.panes.map((p) =>
-        p.metric !== 'formula' && p.code === visible[0].code ? { ...p, code } : p,
-      ),
-    })
-  } else updatePane({ code })
+// A quote opens the reference premium in the focused pane. The pane's own
+// ETF selector keeps its metric. Inactive panes (including hidden ones) never change.
+export function selectFund(code: string, keepMetric = false) {
+  const { active } = get()
+  updatePane(keepMetric ? { code } : { code, metric: 'premium', preset: undefined, presetCode: undefined }, active)
   setDesk({ mobile: 'chart' })
-  log('jPaneSym', { n: get().active + 1, code })
+  log('jPaneSym', { n: active + 1, code })
 }
 export function period(period: Period, first: string) {
   const { active, prefs } = get(),

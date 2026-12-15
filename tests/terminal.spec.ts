@@ -49,3 +49,13 @@ test('demo loads, computes a two-fund spread, switches periods and has no export
   await expect(page.locator('#export')).toHaveCount(0)
   expect(unexpected).toEqual([])
 })
+
+test('choosing a quote changes only the focused pane and restores focus', async ({page}) => {
+  await page.goto('/')
+  await page.locator('[data-pane="1"] .pane-bar').click()
+  await page.locator('[data-mw-code="900002"]').click()
+  await expect(page.locator('[data-pane="1"] .pane-metric-sel')).toHaveValue('premium')
+  await page.reload()
+  await expect(page.locator('.is-active .pane-fund-sel')).toHaveValue('900002')
+  await expect(page.locator('[data-pane="0"] .pane-fund-sel')).toHaveValue('900001')
+})
