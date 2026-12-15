@@ -21,7 +21,7 @@ test('local archive serves only the selected version and public UI assets', asyn
   )
 })
 
-test('demo loads, computes a two-fund spread, switches periods and exports locally', async ({
+test('demo loads, computes a two-fund spread, switches periods and has no export control', async ({
   page,
   baseURL,
 }) => {
@@ -46,8 +46,6 @@ test('demo loads, computes a two-fund spread, switches periods and exports local
   await expect(pane.locator('.hud-stamp')).toContainText('15:00')
   await page.locator('#languageSelect').selectOption('en')
   await expect(page.getByText('YJB · Demo')).toBeVisible()
-  const download = page.waitForEvent('download')
-  await page.locator('#export').click()
-  expect((await download).suggestedFilename()).toMatch(/\.csv$/)
+  await expect(page.locator('#export')).toHaveCount(0)
   expect(unexpected).toEqual([])
 })

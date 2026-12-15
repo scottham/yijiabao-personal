@@ -157,7 +157,6 @@ const I18N = {
     pairLoaded: '2×1 对比: {a} / {b}',
     favAdded: '{code} 已加入自选',
     favRemoved: '{code} 已移出自选',
-    exported: '已导出 {n} 条',
     refreshStart: '核对官方数据…',
     refreshAllOk: '已核对 {n} 只基金',
     refreshWithRows: '已核对 {n} 只基金，新增 {added} 条记录',
@@ -174,7 +173,6 @@ const I18N = {
     jPair: '对比: {a} / {b} (2×1)',
     jResetWs: '恢复默认布局',
     jUpdateWs: '更新列配置 (MW:{mw} / TB:{tb})',
-    jExport: '导出 CSV ({n} 行 · {date})',
     // Dialogs
     periodTitle: 'K 线周期',
     custom: '自定义',
@@ -478,7 +476,6 @@ const I18N = {
     pairLoaded: 'Comparing {a} and {b} side by side',
     favAdded: '{code} added to watchlist',
     favRemoved: '{code} removed from watchlist',
-    exported: 'Exported {n} rows',
     refreshStart: 'Refreshing quotes and NAV data…',
     refreshAllOk: 'Checked NAV data for {n} ETFs',
     refreshWithRows: 'Checked NAV data for {n} ETFs · New records: {added}',
@@ -495,7 +492,6 @@ const I18N = {
     jPair: 'Pair: {a} / {b} (2×1)',
     jResetWs: 'Workspace reset',
     jUpdateWs: 'Fields updated (MW:{mw} / TB:{tb})',
-    jExport: 'CSV exported ({n} rows · {date})',
     // Dialogs
     periodTitle: 'Timeframe',
     custom: 'Custom',

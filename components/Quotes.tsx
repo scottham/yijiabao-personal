@@ -18,7 +18,6 @@ import { FUND_EN } from '@/lib/locale'
 import { num, signed, signDir } from '@/lib/format'
 import Icon from './Icon'
 import { Divider } from './PaneControls'
-import { brand } from '@/lib/brand'
 export function columnLabel(id: string, basis: Basis) {
   switch (id) {
     case 'fav':
@@ -731,59 +730,12 @@ function Matrix({ all, day }: { all: Quote[]; day: string }) {
   )
 }
 export function Toolbox({ quotes, all, day }: { quotes: Quote[]; all: Quote[]; day: string }) {
-  const { t, label, benchLabel, exFull } = useText(),
+  const { t } = useText(),
     { workspace: w, logs, tier, compact, basis, benchmark } = useDesk(),
     key = basis === 'price' ? 'tbPriceCols' : 'tbCols',
     cols = visibleColumns(key, w[key]),
     rows = useRows(quotes, false, cols),
     tab = w.toolboxTab
-  function download() {
-    const columns =
-      basis === 'price'
-        ? ['close', 'prevClose', 'delta', 'avg20']
-        : ['close', 'nav', 'rate', 'delta', 'avg20', 'pct1y', 'zscore', 'spread']
-    const hdr = [
-      columnLabel('date', basis),
-      'symbol',
-      'symbolFull',
-      'benchmark',
-      'exchange',
-      ...columns.map((id) => columnLabel(id, basis)),
-    ].map((k) => t(k))
-    const values = rows.list
-      .filter((q) => q.row)
-      .map(({ f, row, values: v }) => [
-        [day, row?.time].filter(Boolean).join(' '),
-        f.code,
-        label(f),
-        benchLabel(f.benchmark),
-        exFull(f.exchange),
-        ...columns.map((id) => {
-          const n = v[keyOf(id)]
-          return n === null
-            ? ''
-            : num(
-                n,
-                id === 'close' || id === 'prevClose'
-                  ? 3
-                  : id === 'pct1y'
-                    ? 1
-                    : id === 'zscore'
-                      ? 2
-                      : 4,
-              )
-        }),
-      ])
-    const csv = [hdr, ...values]
-      .map((line) => line.map((s) => '"' + s.replaceAll('"', '""') + '"').join(','))
-      .join('\r\n')
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }))
-    a.download = `${brand.short}-${day}.csv`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-    log('exported', { n: values.length }, true)
-  }
   return (
     <section
       id="toolboxDock"
@@ -836,15 +788,6 @@ export function Toolbox({ quotes, all, day }: { quotes: Quote[]; all: Quote[]; d
           >
             <Icon name="columns" />
             <span>{t('colConfig')}</span>
-          </button>
-          <button
-            className="tb-mini-btn"
-            id="export"
-            disabled={!rows.list.some((q) => q.row)}
-            onClick={download}
-          >
-            <Icon name="download" />
-            CSV
           </button>
         </div>
         <button

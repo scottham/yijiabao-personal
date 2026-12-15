@@ -77,11 +77,6 @@ const icons = {
       <path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1" />
     </>
   ),
-  download: (
-    <>
-      <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" />
-    </>
-  ),
   info: (
     <>
       <circle cx="12" cy="12" r="9" />
