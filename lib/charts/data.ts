@@ -161,7 +161,7 @@ export function useBars(funds: Fund[], p: Pane, limit: number) {
     const candle = p.metric === 'premium' || p.metric === 'nav' || p.metric === 'price'
     const project = (price: number, iopv: number | null, nav?: number | null) =>
       program.evaluate({ close: price, iopv, nav })
-    const evaluate = (series: Bar[][]) => formulaSeries(series[0], program, series[1])
+    const evaluate = (series: Bar[][]) => formulaSeries(series[0], program, ...series.slice(1))
     if (line) {
       const sessions = inputs.map((f, i) => {
         const stored = !p.cutoff ? snapshot.data?.[f.code] : undefined
@@ -263,7 +263,7 @@ export function useBars(funds: Fund[], p: Pane, limit: number) {
         .sort()
         .reverse()
       const end = p.cutoff || dates[0]
-      sources = inputs.map((f) => historicalMinuteUrl(f, end))
+      sources = end ? inputs.map((f) => historicalMinuteUrl(f, end)) : []
       if (sessions[0][end]) {
         const batches: Bar[][] = []
         let count = 0

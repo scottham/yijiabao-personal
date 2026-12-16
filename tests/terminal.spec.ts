@@ -44,6 +44,13 @@ test('demo loads, computes a two-fund spread, switches periods and has no export
   await expect(pane.locator('.formula-heading small')).toHaveText('900001 / 900002')
   await pane.locator('.pane-period-sel').selectOption('5')
   await expect(pane.locator('.hud-stamp')).toContainText('15:00')
+  await pane.locator('.formula-heading').click()
+  const expr = '(900001.close + 900002.close + 900003.close + 900004.close) / 4'
+  await page.locator('#formulaForm textarea').fill(expr)
+  await page.locator('#formulaForm [name=name]').fill('')
+  await page.locator('#formulaForm .apply').click()
+  await expect(pane.locator('.formula-heading span')).toHaveText(expr)
+  await expect(pane.locator('.hud-stamp')).toContainText('15:00')
   await page.locator('#languageSelect').selectOption('en')
   await expect(page.getByText('YJB · Demo')).toBeVisible()
   await expect(page.locator('#export')).toHaveCount(0)

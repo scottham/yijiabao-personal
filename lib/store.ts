@@ -49,7 +49,10 @@ export interface Preferences {
 const overviewMetrics: Preset[] = ['premium', 'nav', 'price', 'peerGap', 'unitNav', 'volume']
 export const dailyOnly = (metric: Metric) =>
   ['nav', 'unitNav', 'amount', 'peerGap', 'percentile'].includes(metric)
-function intradayMetric(m: Metric): Metric {
+export function availablePreset(preset: Preset, period: Period): Preset {
+  return !isDaily(period) && dailyOnly(preset) ? intradayMetric(preset) : preset
+}
+function intradayMetric(m: Metric): Preset {
   return m === 'unitNav' ? 'iopv' : m === 'amount' ? 'volume' : 'premium'
 }
 function overviewPanes(code: string): Pane[] {
@@ -244,6 +247,7 @@ export function loadDesk() {
           delete p.formula
         }
       } else delete p.formula
+      if (typeof p.presetCode !== 'string' || !/^\d{6}$/.test(p.presetCode)) delete p.presetCode
       if (p.preset && !presetMetrics.includes(p.preset)) delete p.preset
       if (p.metric === 'formula' ? !p.formula : !presetMetrics.includes(p.metric))
         p.metric = 'premium'
@@ -428,7 +432,7 @@ export function returnToPreset(index: number) {
   updatePane(
     {
       code: p.presetCode ?? p.code,
-      metric: !isDaily(p.period) && dailyOnly(preset) ? intradayMetric(preset) : preset,
+      metric: availablePreset(preset, p.period),
     },
     index,
   )

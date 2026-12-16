@@ -1,7 +1,7 @@
 import { hasPeers } from '@/lib/market/context'
 import { createPortal } from 'react-dom'
 import { memo, useLayoutEffect, useEffect, useRef, useState, useMemo } from 'react'
-import { presets, basicMetrics, derivedMetrics, formulaNameKey } from '@/lib/market/formula'
+import { presets, basicMetrics, derivedMetrics } from '@/lib/market/formula'
 import { useBars } from '@/lib/charts/data'
 import { Plot } from '@/lib/charts/plot'
 import { type TimeWindow, windowBounds, windowLabel } from '@/lib/charts/window'
@@ -79,8 +79,7 @@ const ChartPane = memo(function ChartPane({ charts, index, funds, retry }: Props
     failed,
     fallback,
   } = useBars(funds, p, extra + (Number(p.period) >= 15 ? 4000 : 2000))
-  const nameKey = custom ? formulaNameKey(formula) : undefined
-  const title = formula.name || (nameKey ? t(nameKey) : formula.expression)
+  const title = formula.name || formula.expression
   const [range, setRange] = useState('')
   const [view, setView] = useState<TimeWindow>()
   const [preset, setPreset] = useState<number | null>(null)
@@ -200,7 +199,7 @@ const ChartPane = memo(function ChartPane({ charts, index, funds, retry }: Props
               >
                 <b>ƒx</b>
                 <span>{title}</span>
-                {(formula.name || nameKey || inputs.length > 1) && (
+                {formula.name && inputs.length > 0 && (
                   <small>{inputs.map((f) => f.code).join(' / ')}</small>
                 )}
               </button>
@@ -446,17 +445,19 @@ function Footer({
         {label}
       </span>
       <div className="stage-links">
-        {inputs.map((f, i) => (
-          <a
-            key={f.code}
-            id={i ? undefined : 'minuteSource'}
-            href={sources[i] || undefined}
-            target="_blank"
-            rel="noopener"
-          >
-            {f.code} {period} {t('sourceFeed')}
-          </a>
-        ))}
+        <span className="stage-sources">
+          {inputs.map((f, i) => (
+            <a
+              key={f.code}
+              id={i ? undefined : 'minuteSource'}
+              href={sources[i] || undefined}
+              target="_blank"
+              rel="noopener"
+            >
+              {f.code} {period} {t('sourceFeed')}
+            </a>
+          ))}
+        </span>
         <button className="link-quiet" onClick={() => setDesk({ dialog: 'sources' })}>
           {t('methodology')}
         </button>

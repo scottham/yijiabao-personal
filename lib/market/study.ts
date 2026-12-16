@@ -205,5 +205,6 @@ export function commonMinutes(rows: Minute[][], program: Program) {
     const needsRef = program.refs.get(program.codes[i])?.has('iopv')
     return new Set(list.filter((r) => r[6] > 0 && (!needsRef || (r[5] ?? 0) > 0)).map((r) => r[0]))
   })
-  return rows.map((list) => list.filter((r) => times.every((set) => set.has(r[0]))))
+  const common = new Set([...times[0]].filter((minute) => times.every((set) => set.has(minute))))
+  return rows.map((list) => list.filter((r) => common.has(r[0])))
 }

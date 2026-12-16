@@ -15,6 +15,7 @@ import {
   setDesk,
   updatePane,
   isDaily,
+  availablePreset,
 } from '@/lib/store'
 import { adaptWindow } from '@/lib/charts/window'
 import type { Fund, Period } from '@/lib/market/types'
@@ -23,7 +24,6 @@ import { hasPeers } from '@/lib/market/context'
 import { Ranges, chooseDay, type Controls } from './Toolbar'
 import {
   chartProgram,
-  formulaNameKey,
   matchDefinition,
   fields as formulaFields,
   dailyFields,
@@ -368,9 +368,10 @@ function FormulaForm({ funds }: { funds: Fund[] }) {
     { t, fundShort } = useText()
   const custom = p.metric === 'formula'
   const preset = p.metric === 'formula' ? (p.preset ?? 'premium') : p.metric
+  const loadable = availablePreset(preset, p.period)
   const presetCode = custom ? (p.presetCode ?? p.code) : p.code
   const original = presetFormula(
-    preset === 'peerGap' && !hasPeers(presetCode, funds) ? 'percentile' : preset,
+    loadable === 'peerGap' && !hasPeers(presetCode, funds) ? 'percentile' : loadable,
     presetCode,
   )
   const [draft, setDraft] = useState<Formula>(custom ? p.formula! : original)
@@ -421,7 +422,6 @@ function FormulaForm({ funds }: { funds: Fund[] }) {
       input.current?.select()
     }
   }
-  const autoName = !error && formulaNameKey(draft)
   const templates = examples.map((example) => bindFormula(example, code))
   if (other) templates.push(premiumSpread(p.code, code === p.code ? other.code : code))
   return (
@@ -498,7 +498,7 @@ function FormulaForm({ funds }: { funds: Fund[] }) {
             maxLength={32}
             aria-label={t('formulaName')}
             placeholder={t('formulaName')}
-            value={draft.name ?? (autoName ? t(autoName) : '')}
+            value={draft.name ?? ''}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
           />
           <label>

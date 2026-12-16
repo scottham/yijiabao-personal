@@ -85,12 +85,8 @@ export function matchDefinition(expression: string): Definition | undefined {
   if (codes.length === 2 && text === compact(premiumSpread(codes[0], codes[1]).expression))
     return { ...premiumSpread(codes[0], codes[1]), nameKey: 'formulaPair' }
 }
-export function formulaNameKey(formula: Formula) {
-  const definition = matchDefinition(formula.expression)
-  if (definition?.unit === formula.unit) return definition.nameKey
-}
 type Input = Partial<Pick<Bar, Field>>
-type ReadValue = (a: Input, b?: Input) => number
+type ReadValue = (rows: readonly Input[]) => number
 export const maxLength = 240
 export type Program = ReturnType<typeof compileFormula>
 // Parse once per series. Only literal numbers and whitelisted bar fields can be operands.
@@ -113,7 +109,7 @@ export function compileFormula(input: string) {
     }
     if (token === '-' || token === '+') {
       const read = operand(depth + 1)
-      return token === '-' ? (a, b) => -read(a, b) : read
+      return token === '-' ? (rows) => -read(rows) : read
     }
     const n = Number(token)
     if (Number.isFinite(n)) return () => n
@@ -123,14 +119,13 @@ export function compileFormula(input: string) {
     const key = (code ? match[2] : match[2].replace(/^price\./, '')) as Field
     if (!fields.includes(key)) throw Error('formulaSyntax')
     if (!refs.has(code)) {
-      if (refs.size >= 2) throw Error('formulaSymbols')
       refs.set(code, new Set())
       codes.push(code)
     }
     refs.get(code)!.add(key)
-    const second = codes[1] === code
-    return (a, b) => {
-      const value = (second ? b : a)?.[key]
+    const slot = codes.indexOf(code)
+    return (rows) => {
+      const value = rows[slot]?.[key]
       if (value == null || ((key === 'nav' || key === 'iopv') && value <= 0)) return NaN
       return value
     }
@@ -144,9 +139,9 @@ export function compileFormula(input: string) {
       i++
       const left = read,
         right = expression(depth, precedence + 1)
-      read = (a, b) => {
-        const x = left(a, b),
-          y = right(a, b)
+      read = (rows) => {
+        const x = left(rows),
+          y = right(rows)
         if (!Number.isFinite(x) || !Number.isFinite(y)) return NaN
         return op === '+' ? x + y : op === '-' ? x - y : op === '*' ? x * y : y === 0 ? NaN : x / y
       }
@@ -159,8 +154,8 @@ export function compileFormula(input: string) {
     refs,
     needsDaily: codes.some((c) => dailyFields.some((f) => refs.get(c)!.has(f))),
     needsNav: codes.some((c) => refs.get(c)!.has('nav')),
-    evaluate(a: Input, b?: Input) {
-      const value = read(a, b)
+    evaluate(...rows: Input[]) {
+      const value = read(rows)
       return Number.isFinite(value) && Math.abs(value) <= Number.MAX_SAFE_INTEGER ? value : null
     },
   }
@@ -224,18 +219,19 @@ export function formulaDays(
   )
 }
 
-export function formulaSeries(bars: Bar[], formula: Formula | Program, peer?: Bar[]) {
+export function formulaSeries(bars: Bar[], formula: Formula | Program, ...peers: Bar[][]) {
   const { evaluate, codes } = 'expression' in formula ? compileFormula(formula.expression) : formula
-  const byTime = peer && new Map(peer.map((b) => [b.time, b]))
+  if (codes.length > peers.length + 1) return []
+  const byTime = peers.map((rows) => new Map(rows.map((b) => [b.time, b])))
   const series: Bar[] = []
   for (const b of bars) {
-    const other = byTime?.get(b.time)
-    if (codes.length > 1 && !other) continue
-    const value = evaluate(b, other)
+    const others = byTime.map((index) => index.get(b.time))
+    if (!others.every((row): row is Bar => row !== undefined)) continue
+    const value = evaluate(b, ...others)
     if (value !== null)
       series.push({
         ...b,
-        volume: other ? 0 : b.volume,
+        volume: codes.length > 1 ? 0 : b.volume,
         open: value,
         high: value,
         low: value,
